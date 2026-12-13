@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Where to Eat in Tokyo — Shoku</title>
+<meta name="description" content="An illustrated Tokyo dining map with reservation tips, walk-in favorites and a personal meal planner.">
+<link rel="stylesheet" href="leaflet.css">
+<link rel="stylesheet" href="MarkerCluster.css"><link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+<button id="home" aria-label="Shoku home"><svg viewBox="0 0 48 44" width="46" fill="currentColor"><path d="M2 19h41q-1 14-15 18l2 4H15l2-4Q4 33 2 19M3 15h39v2H3zM12 13L45 1l1 3-34 10M18 13l29-6v3z"/></svg>Shoku</button>
+<span class="edition">東京 &nbsp; / &nbsp; CITY GUIDES</span>
+<time></time><button id="trip"></button>
+</header>
+<main>
+<section id="panel">
+<div id="intro"></div>
+<nav><button id="picks">Editor’s picks</button><button id="all">All places</button></nav><div id="filters">
+<label><svg width="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 7 7"/></svg><input type="search" aria-label="Search places" placeholder="Search places or areas"></label>
+<select id="food" aria-label="Cuisine"><option value="">Cuisine</option></select>
+<select id="booking" aria-label="Reservations"><option value="">Reservations</option><option>Required</option><option>Book ahead</option><option>Walk-in</option><option>Same-day ticket</option><option>Check first</option></select>
+</div>
+<div id="results"></div>
+<footer>“Book ahead” means a reservation is recommended. “Required” means you need one. Prices are estimates per person in yen. Check current hours and booking terms before going. Dish illustrations by AI.</footer>
+</section>
+<div id="map" aria-label="Tokyo restaurant map"><button id="fit">⛶ &nbsp; Fit map</button></div>
+</main>
+<button id="toggle">Map</button>
+<dialog></dialog>
+<script src="leaflet.js"></script><script src="places.js"></script><script src="leaflet.markercluster.js"></script><script src="archive.js"></script><script src="app.js"></script>
+</body></html>

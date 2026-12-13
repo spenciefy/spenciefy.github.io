@@ -1,0 +1,31 @@
+// Stable IDs also identify each dish on the illustrated sheet.
+const places = [
+[2,"Motenashi Kuroki","饗 くろ㐂","Asakusabashi","Ramen","¥1–2k",35.698005,139.785457,"1-28-9 Asakusabashi, Taito","Walk-in",
+"Start with the shio ramen. Take a sip of the clear broth before you break into the yolk.",
+"Go for lunch near the station’s east exit. Join the queue and leave room in the afternoon for a walk up to Kuramae.","A1311/A131103/13290780"],
+[1,"Ichiyome Torimatsu","一鳥目 とり松","Azabu-Juban","Chicken grill","¥10–15k",35.656806,139.734111,"1-5-13 Azabujuban, Minato","Book ahead",
+"Chicken gets the yakiniku treatment here. Save room for the oyako katsu sandwich tucked into the course.",
+"Call for dinner and ask about the omakase course. Have your date, preferred time and party size ready. A hotel concierge can help with the call.","A1307/A130702/13289604","https://1-torimatsu.com/","Call +81 3-4577-6529","tel:+81345776529"],
+[3,"Sushi Ginza Onodera","鮨 銀座おのでら","Ginza","Sushi","¥10–15k lunch",35.668584,139.766915,"5-14-14 Ginza, Chuo","Book ahead",
+"Make lunch the occasion. A seat at the Ginza counter leaves the afternoon free for the galleries along Chuo-dori.",
+"Follow the reservation link for the Ginza main shop, choose a date and select a lunch course. Check the price before confirming. Dinner can run over ¥40,000.","A1301/A130101/13153824","https://onodera-group.com/sushi-ginza/","Reserve online","https://res-reserve.com/restaurants/sushi-ginza-onodera"],
+[5,"Tonkatsu Narikura","とんかつ 成蔵","Minami-Asagaya","Tonkatsu","¥8–10k",35.697714,139.638753,"4-33-9 Naritahigashi, Suginami","Required",
+"Look for a pale, feathery crust. The slow fry keeps the pork juicy underneath that delicate layer of crumbs.",
+"Sign in to OMAKASE and choose the Minami-Asagaya location. Pick your seating and cuts in advance. Allow time for the walk from the station. Seats are limited to 70 minutes.","A1319/A131905/13236380",null,"Book on OMAKASE","https://omakase.in/en/r/qw473765"],
+[4,"Dashinsoan","打心蕎庵","Shimokitazawa","Soba","¥3–4k",35.655843,139.668702,"3-7-14 Daizawa, Setagaya","Walk-in",
+"Slip away from the vintage shops for cold soba by the garden. Try the first few strands plain.",
+"Walk in for noodles. They can sell out early. To reserve, call for a course, hot pot or equivalent minimum spend. Lunch courses start at ¥8,000.","A1318/A131802/13028732","https://www.dashinsoan.jp/","Call +81 3-5431-0141","tel:+81354310141"],
+[6,"Kaneko Hannosuke","日本橋 天丼 金子半之助 本店","Nihonbashi","Tempura","¥1–2k",35.685386,139.775275,"1-11-15 Nihonbashi Muromachi, Chuo","Walk-in",
+"A curl of eel stretches past the rim of this tempura bowl. Break the soft egg over the rice halfway through.",
+"Queue at the Nihonbashi main shop near Mitsukoshimae. Leave a generous gap before any timed afternoon plans.","A1302/A130202/13118694"],
+[7,"A Happy Pancake","幸せのパンケーキ 表参道店","Omotesando","Pancakes","¥1–2k",35.667545,139.71106,"4-9-3 Jingumae, Shibuya, B1F","Book ahead",
+"Go for the plain soufflé stack with honey butter. The pancakes start to settle as soon as they land.",
+"Check the official calendar for Omotesando. Slots open up to two weeks ahead. If your date has no online seats, join the line. No same-day online or phone bookings.","A1306/A130602/13185068",null,"Check calendar","https://magia.tokyo/reserve/?lang=en"],
+[8,"Bondy Ogawamachi","ボンディ 神田小川町店","Jimbocho","Curry","¥1–2k",35.693909,139.761736,"3-9 Kanda Ogawamachi, Chiyoda, 2F","Walk-in",
+"Come hungry after browsing the bookshops. Butter the potatoes while you wait for a gravy boat of rich beef curry.",
+"Head upstairs at the Ogawamachi branch, a short walk from Jimbocho. Seats are first come, first served.","A1310/A131002/13038044"],
+[9,"Café Bach","カフェ・バッハ","Minami-Senju","Coffee","¥1–2k",35.726824,139.800406,"1-23-9 Nihonzutsumi, Taito","Walk-in",
+"A slow cup north of Asakusa. Choose a roast and watch the careful rhythm of a hand pour at the counter.",
+"Walk in for coffee and a slice of cake. Count on a ten-minute walk from Minami-Senju Station.","A1324/A132401/13003759"]
+].map(([id,name,jp,area,food,price,lat,lng,address,status,note,how,path,site,action,url],i)=>
+({id,n:i+1,name,jp,area,food,price,point:[lat,lng],address,status,note,how,info:'https://tabelog.com/en/tokyo/'+path+'/',site,action,url}))
