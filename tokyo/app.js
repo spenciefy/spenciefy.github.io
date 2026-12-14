@@ -13,7 +13,27 @@ clock()
 setInterval(clock,30000)
 ;[...new Set(places.map(p=>p.food))].sort().forEach(f=>cuisine.add(new Option(f)))
 const saveButton=p=>`<button data-save="${p.id}" aria-label="${saved[p.id]?'Remove':'Save'} ${p.name}" aria-pressed="${!!saved[p.id]}">${mark}</button>`
-const dish=p=>p.id>9?"":`<div class="dish" style="background-position:${(p.id-1)%3*50}% ${Math.floor((p.id-1)/3)*50}%"></div>`
+const rating=$('#rating')
+const levels=['','Worth a stop','Go out of your way','Plan your day','Shokunin Award']
+for(const p of places){
+ const original=reviews[p.id]
+ p.stars=original?.stars||0
+ if(original)p.note=original.summary
+}
+places.sort((a,b)=>b.stars-a.stars).forEach((p,i)=>p.n=i+1)
+const score=p=>p.stars?`<span class="score"><b>${p.stars===4?'♛':'★'.repeat(p.stars)}</b> ${levels[p.stars]}</span>`:''
+function showReview(p){
+ const review=reviews[p.id]?.review
+ if(!review)return
+ const details=document.createElement('details')
+ details.innerHTML='<summary>Read the original review</summary><small>JL Tokyo Food · 2025 archive</small>'
+ for(const line of review){
+ const item=document.createElement(line.startsWith('#')?'h3':'p')
+ item.textContent=line.replace(/^#+ */,'').replace(/^[*-] /,'• ').replaceAll('**','')
+ details.append(item)
+ }
+ modal.querySelector('hr').before(details)
+}
 const badge=p=>`<span class="badge b${p.status[0]}">${p.status}</span>`
 const meta=p=>`<small>${p.area} &nbsp;·&nbsp; ${p.food} &nbsp;·&nbsp; ${p.price}</small>`
 function fit(){
@@ -22,20 +42,20 @@ function fit(){
 function render(refit=true){
  $('#trip').innerHTML=planning?'← &nbsp; Explore':mark+' My trip <b>'+Object.keys(saved).length+'</b>'
  const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f\s-]/g,'')
- const full=all||!!(search.value||booking.value||cuisine.value)
+ const full=all||!!(rating.value||search.value||booking.value||cuisine.value)
  $('nav').hidden=planning
  $('#all').textContent='All '+places.length+' places'
  $('#all').classList.toggle('active',full)
  $('#picks').classList.toggle('active',!full)
- shown=places.filter(p=>(planning||full||p.id<=9)&&(!planning||saved[p.id])&&(!booking.value||p.status===booking.value)&&(!cuisine.value||p.food===cuisine.value)&&norm([p.name,p.jp,p.food,p.address,p.area,p.note].join(' ')).includes(norm(search.value)))
+ shown=places.filter(p=>(planning||full||p.stars>=3)&&(!planning||saved[p.id])&&(!rating.value||p.stars===Number(rating.value))&&(!booking.value||p.status===booking.value)&&(!cuisine.value||p.food===cuisine.value)&&norm([p.name,p.jp,p.food,p.address,p.area,p.note].join(' ')).includes(norm(search.value)))
  const when=p=>(saved[p.id]?.date||'z')+(saved[p.id]?.time||'z')
  if(planning) shown.sort((a,b)=>when(a).localeCompare(when(b)))
- $('#intro').innerHTML=planning?'<h1>My <em>trip</em></h1><p>Open a place to set a date and time in Tokyo. Plans stay in this browser. Saving a meal doesn’t reserve a table.</p>':
- '<h1>Where to Eat in <em>Tokyo</em></h1><p>From a quick bowl of shio ramen to a long sushi lunch, here’s what to order and how to get a seat.</p>'
- $('#results').innerHTML=`<aside>${shown.length} ${shown.length===1?'place':'places'}<button id="clear">${search.value||booking.value||cuisine.value?'Clear filters':''}</button></aside>`+
- (shown.map(p=>`<article class="${p.id>9?'compact':''}" data-id="${p.id}">
- <button class="open">${dish(p)}<div>${meta(p)}<h2><i>${p.n}</i>${p.name}</h2>
- <p>${p.note}</p>${badge(p)} ${planning?'<strong>'+(saved[p.id].date||'Unscheduled')+' '+(saved[p.id].time||'')+'</strong>':''}</div></button>${saveButton(p)}</article>`).join('')||
+ $('#intro').innerHTML=planning?'<h1>My trip</h1><p>Open a place to set a date and time in Tokyo. Plans stay in this browser. Saving a meal doesn’t reserve a table.</p>':
+ '<h1>Where to eat in Tokyo</h1>'
+ $('#results').innerHTML=`<aside>${shown.length} ${shown.length===1?'place':'places'}<button id="clear">${rating.value||search.value||booking.value||cuisine.value?'Clear filters':''}</button></aside>`+
+ (shown.map(p=>`<article data-id="${p.id}">
+ <button class="open"><div>${meta(p)}<h2><i>${p.n}</i>${p.name}</h2>
+ <p>${p.note}</p>${score(p)}${badge(p)} ${planning?'<strong>'+(saved[p.id].date||'Unscheduled')+' '+(saved[p.id].time||'')+'</strong>':''}</div></button>${saveButton(p)}</article>`).join('')||
  (planning&&!Object.keys(saved).length?'<p>Bookmark places in the guide to start your trip.</p><button class="action" id="explore">Explore Tokyo</button>':'<p>No matches. Try a different neighborhood or clear the filters.</p>'))
  pins.clearLayers()
  markers={}
@@ -63,7 +83,7 @@ function render(refit=true){
 function reset(mode,full=false){
  all=full
  planning=mode
- search.value=cuisine.value=booking.value=''
+ rating.value=search.value=cuisine.value=booking.value=''
  $('#panel').scrollTop=0
  document.body.classList.remove('mapped')
  render()
@@ -74,15 +94,16 @@ function persist(){
 }
 function detail(p){
  const s=saved[p.id]
- modal.innerHTML=`<button id="close" aria-label="Close">×</button>${dish(p)}
+ modal.innerHTML=`<button id="close" aria-label="Close">×</button>
  ${meta(p)}<h2>${p.name}</h2>${p.jp}<p>${p.note}</p>
- <hr>${badge(p)}<p>${p.how}</p>
+ <hr>${score(p)}${badge(p)}<p>${p.how}</p>
  ${p.url?`<a class="action" href="${p.url}" target="_blank" rel="noopener">${p.action} ↗</a>`:''}
  <a href="${p.info}" target="_blank" rel="noopener">Listing & hours ↗</a>
  ${p.site?`<a target="_blank" rel="noopener" href="${p.site}">Website ↗</a>`:''}
  <hr>${p.address}<p><a href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent((p.jp||p.name)+' '+p.address+' Tokyo')}" target="_blank" rel="noopener">Directions ↗</a><button id="locate">Show on map</button></p>
  <button class="action" data-save="${p.id}">${s?'Remove from trip':'+ Save to my trip'}</button>
  ${s?`<p>Meal plan · Tokyo time</p><input aria-label="Meal date" type="date" value="${s.date||''}"> <input aria-label="Meal time" type="time" value="${s.time||''}"><p>Saved here only. Book separately.</p>`:''}`
+ showReview(p)
  modal.querySelectorAll('input').forEach(el=>el.onchange=()=>{s[el.type]=el.value; persist()})
  $('#locate').onclick=()=>{
   modal.close()
@@ -116,6 +137,6 @@ $('#all').onclick=()=>reset(false,true)
 $('#home').onclick=()=>reset(false)
 $('#toggle').onclick=()=>document.body.classList.toggle('mapped')
 new MutationObserver(()=>$('#toggle').textContent=document.body.classList.contains('mapped')?'List':'Map').observe(document.body,{attributes:true,attributeFilter:['class']})
-search.oninput=cuisine.onchange=booking.onchange=()=>render()
+rating.onchange=search.oninput=cuisine.onchange=booking.onchange=()=>render()
 window.addEventListener('resize',()=>{map.invalidateSize();fit()})
 render()
